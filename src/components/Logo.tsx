@@ -5,13 +5,13 @@ import { useLocale } from "./language";
 export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useLocale();
   return (
-    <a href="#home" className="flex items-center gap-3">
+    <a href="#home" aria-label="The Smile Lab" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       <img
         src="/images/logo-brand.png"
         alt=""
-        className={compact ? "h-12 w-auto object-contain" : "h-14 w-auto object-contain sm:h-[4.25rem]"}
+        className={compact ? "h-10 w-auto object-contain" : "h-9 w-auto object-contain md:h-14 lg:h-[4.25rem]"}
       />
-      <span className="flex flex-col leading-none">
+      <span className={`${compact ? "flex" : "hidden md:flex"} flex-col leading-none`}>
         <span className="text-[13px] font-semibold tracking-[0.18em] text-paper sm:text-[15px]">
           THE SMILE LAB
         </span>

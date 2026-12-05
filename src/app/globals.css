@@ -78,13 +78,27 @@
   mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
 
+@keyframes thread-sway {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+.thread-sway {
+  animation: thread-sway 9s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .rise,
-  .service-marquee {
+  .service-marquee,
+  .thread-sway {
     animation: none;
   }
 }
