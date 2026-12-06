@@ -6,9 +6,11 @@ import { useLocale } from "./language";
 type TikTokFilmProps = {
   src: string;
   caption: FilmCaption;
+  bookHref?: string;
+  watchHref?: string;
 };
 
-export function TikTokFilm({ src, caption }: TikTokFilmProps) {
+export function TikTokFilm({ src, caption, bookHref = "/book", watchHref = "/#reviews" }: TikTokFilmProps) {
   const { t } = useLocale();
   const label = t.films[caption];
 
@@ -28,11 +30,11 @@ export function TikTokFilm({ src, caption }: TikTokFilmProps) {
       <figcaption className="mt-3 text-center">
         <p className="text-sm font-semibold text-ink">{label}</p>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          <a href="#contact" className="font-semibold text-crimson hover:underline">
+          <a href={bookHref} className="font-semibold text-crimson hover:underline">
             {t.films.book}
           </a>
           {`, ${t.films.bridge} `}
-          <a href="#reviews" className="font-semibold text-crimson hover:underline">
+          <a href={watchHref} className="font-semibold text-crimson hover:underline">
             {t.films.watch}
           </a>
           .

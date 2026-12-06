@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { nav } from "@/lib/content";
 import { CloseIcon, MenuIcon, PinIcon } from "./icons";
 import { useLocale } from "./language";
@@ -8,6 +9,7 @@ import { Logo } from "./Logo";
 
 export function Header() {
   const { locale, setLocale, t } = useLocale();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const labels: Record<(typeof nav)[number]["id"], string> = {
@@ -62,7 +64,7 @@ export function Header() {
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label={t.navPrimary}>
           {nav.map((item) => {
-            const isActive = active === item.id;
+            const isActive = pathname === "/" && active === item.id;
             return (
               <a
                 key={item.id}
@@ -80,7 +82,7 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-5">
           <p className="hidden items-center gap-2 text-sm font-medium text-paper/85 xl:flex">
             <PinIcon className="size-4 text-flare" />
-            {t.place}
+            {t.town}
           </p>
           <div className="flex rounded-full border border-white/20 p-0.5 text-[11px] font-semibold tracking-wide" role="group" aria-label={t.language}>
             {(["en", "fr"] as const).map((code) => (
@@ -96,7 +98,7 @@ export function Header() {
             ))}
           </div>
           <a
-            href="#contact"
+            href="/book"
             className="inline-flex h-10 items-center rounded-full bg-crimson px-4 text-sm font-semibold text-paper transition hover:brightness-110 sm:h-11 sm:px-5"
           >
             <span className="sm:hidden">{t.book}</span>

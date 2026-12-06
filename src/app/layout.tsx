@@ -19,7 +19,7 @@ const script = Great_Vibes({
 export const metadata: Metadata = {
   title: "The Smile Lab | Dental Clinic in Cameroon",
   description:
-    "The Smile Lab in Cameroon designs confident smiles with composite veneers, teeth whitening, fashion braces, teeth gems, medical braces, retainers, and gentle everyday dental care.",
+    "The Smile Lab in Douala Bonaberi, opposite Horizon Primary School, Abattoir, designs confident smiles with composite veneers, teeth whitening, fashion braces, teeth gems, medical braces, retainers, and gentle everyday dental care.",
   icons: { icon: "/images/logo-brand.png" },
 };
 

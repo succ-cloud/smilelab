@@ -5,7 +5,7 @@ import { useLocale } from "./language";
 export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useLocale();
   return (
-    <a href="#home" aria-label="The Smile Lab" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+    <a href="/" aria-label="The Smile Lab" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       <img
         src="/images/logo-brand.png"
         alt=""

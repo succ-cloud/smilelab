@@ -4,6 +4,7 @@ import { useState } from "react";
 import { reviews, storyFilms } from "@/lib/content";
 import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon, StarIcon } from "./icons";
 import { useLocale } from "./language";
+import { EdgeBloom } from "./EdgeBloom";
 import { TikTokFilm } from "./TikTokFilm";
 
 function ReviewCard({ review, quote, stars }: { review: (typeof reviews)[number]; quote: string; stars: string }) {
@@ -35,13 +36,17 @@ export function Reviews() {
   const current = index;
 
   return (
-    <section id="reviews" className="bg-paper py-20 sm:py-24">
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
+    <section id="reviews" className="relative overflow-hidden bg-paper py-20 sm:py-24">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-36 overflow-hidden">
+        <EdgeBloom src="/images/bloom/crimson_blossom_branch.png" side="left" top="76%" shift="-46%" className="w-44 sm:w-60" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-8">
         <div className="flex items-end justify-between gap-6">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.reviews.eyebrow}</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-              {t.reviews.title} <span className="text-crimson">{t.reviews.titleAccent}</span>
+            <h2 className="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
+              {t.reviews.title}{" "}
+              <span className="font-script text-[1.28em] font-normal leading-none text-crimson">{t.reviews.titleAccent}</span>
               {t.reviews.titleEnd ? ` ${t.reviews.titleEnd}` : ""}
             </h2>
           </div>
@@ -77,8 +82,9 @@ export function Reviews() {
         <div className="mt-16 border-t border-ink/10 pt-14">
           <div className="mx-auto max-w-lg text-center">
             <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.reviews.filmsEyebrow}</p>
-            <h3 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t.reviews.filmsTitle} <span className="text-crimson">{t.reviews.filmsAccent}</span>
+            <h3 className="mt-3 text-3xl font-semibold leading-[1.2] tracking-tight sm:text-4xl">
+              {t.reviews.filmsTitle}{" "}
+              <span className="font-script text-[1.35em] font-normal leading-none text-crimson">{t.reviews.filmsAccent}</span>
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-ink/60 sm:text-base">
               {t.reviews.filmsIntro}

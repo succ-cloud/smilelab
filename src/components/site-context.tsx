@@ -16,9 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const chooseService = useCallback((slug: string) => {
     setService(slug);
-    window.requestAnimationFrame(() => {
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-    });
+    window.location.assign("/book");
   }, []);
 
   return (

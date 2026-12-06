@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Locale, messages } from "@/lib/i18n";
 
 type LanguageValue = {
@@ -10,6 +10,7 @@ type LanguageValue = {
 };
 
 const LanguageContext = createContext<LanguageValue | null>(null);
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
@@ -21,7 +22,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(next);
   }
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     if (!chosen.current) {
       const saved = window.localStorage.getItem("smile-lang");
       if (saved === "fr" || saved === "en") setLocaleState(saved);

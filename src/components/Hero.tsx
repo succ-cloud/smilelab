@@ -71,7 +71,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href="#contact"
+              href="/book"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110"
             >
               {t.bookAppointment}
@@ -102,7 +102,7 @@ export function Hero() {
               return (
                 <li key={title} className="flex flex-col items-center gap-3 text-center">
                   <Icon className="size-7 text-flare" />
-                  <span className="text-xs font-medium leading-snug text-paper/80 sm:text-sm">{title}</span>
+                  <span className="font-script text-lg leading-none text-paper sm:text-2xl">{title}</span>
                 </li>
               );
             })}

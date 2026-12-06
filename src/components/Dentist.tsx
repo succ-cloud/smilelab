@@ -14,16 +14,16 @@ export function Dentist() {
           <div className="absolute -inset-6 -z-10 rounded-full bg-crimson/30 blur-3xl" />
           <ToothIcon className="absolute -left-5 top-8 size-28 text-flare drop-shadow-[0_0_18px_rgba(210,16,44,0.9)]" />
           <img
-            src="/images/dentist.png"
+            src="/images/clinic-care.png"
             alt={t.about.photoAlt}
-            className="relative z-10 aspect-[4/5] w-full rounded-[32px] object-cover object-top shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+            className="relative z-10 aspect-[4/5] w-full rounded-[32px] object-cover object-[62%_center] shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
           />
         </div>
 
         <div>
           <p className="text-[11px] font-semibold tracking-[0.32em] text-paper/60 sm:text-xs">{t.about.eyebrow}</p>
           <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{t.about.title}</h2>
-          <p className="mt-2 text-base font-medium text-flare">{t.about.role}</p>
+          <p className="mt-2 font-script text-3xl leading-none text-flare sm:text-4xl">{t.about.role}</p>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-paper/75">{t.about.body}</p>
           <ul className="mt-6 space-y-3">
             {t.about.points.map((point) => (

@@ -1,15 +1,17 @@
 export const clinic = {
   name: "The Smile Lab",
   place: "Cameroon",
+  town: "Douala Bonaberi",
+  address: "Opposite Horizon Primary School, Abattoir",
   tagline: "We Design Confidence",
 };
 
 export const nav = [
-  { href: "#home", id: "home", label: "Home" },
-  { href: "#about", id: "about", label: "About" },
-  { href: "#services", id: "services", label: "Services" },
-  { href: "#reviews", id: "reviews", label: "Reviews" },
-  { href: "#contact", id: "contact", label: "Contact" },
+  { href: "/#home", id: "home", label: "Home" },
+  { href: "/#about", id: "about", label: "About" },
+  { href: "/#services", id: "services", label: "Services" },
+  { href: "/#reviews", id: "reviews", label: "Reviews" },
+  { href: "/#contact", id: "contact", label: "Contact" },
 ] as const;
 
 export type Service = {
@@ -18,7 +20,28 @@ export type Service = {
   detail: string;
   image: string;
   alt: string;
+  href?: string;
 };
+
+export const offerPages = [
+  {
+    slug: "composite-veneers",
+    service: "composite-veneers",
+    image: "/images/assets/composite_veneers.png",
+  },
+  {
+    slug: "teeth-whitening",
+    service: "teeth-whitening",
+    image: "/images/assets/teeth_whitening.png",
+  },
+  {
+    slug: "dental-scaling",
+    service: "scaling-and-polishing",
+    image: "/images/assets/scaling_and_polishing.png",
+  },
+] as const;
+
+export type OfferSlug = (typeof offerPages)[number]["slug"];
 
 export const services: Service[] = [
   {
@@ -27,6 +50,7 @@ export const services: Service[] = [
     detail: "Shaped by hand for a natural finish",
     image: "/images/assets/composite_veneers.png",
     alt: "Glossy tooth beside a thin composite veneer shell",
+    href: "/services/composite-veneers",
   },
   {
     slug: "teeth-whitening",
@@ -34,6 +58,7 @@ export const services: Service[] = [
     detail: "A brighter smile in a single visit",
     image: "/images/assets/teeth_whitening.png",
     alt: "Tooth brightened under a whitening light",
+    href: "/services/teeth-whitening",
   },
   {
     slug: "fashion-braces",
@@ -76,6 +101,7 @@ export const services: Service[] = [
     detail: "A thorough clean and a smooth finish",
     image: "/images/assets/scaling_and_polishing.png",
     alt: "Tooth being scaled and polished",
+    href: "/services/dental-scaling",
   },
   {
     slug: "cavity-treatment",
@@ -97,7 +123,7 @@ function tiktokPlayer(id: string) {
   return `https://www.tiktok.com/player/v1/${id}?embed_from=webapp_share&music_info=1&description=1&autoplay=1&muted=1&rel=0`;
 }
 
-export type FilmCaption = "retainer" | "process" | "facettes" | "veneers" | "hollywood";
+export type FilmCaption = "retainer" | "process" | "facettes" | "veneers" | "hollywood" | "perfect" | "detail";
 
 export const storyFilms: { src: string; caption: FilmCaption }[] = [
   { src: tiktokPlayer("7676940480810142996"), caption: "veneers" },
@@ -109,6 +135,24 @@ export const serviceFilms: { src: string; caption: FilmCaption }[] = [
   { src: tiktokPlayer("7644514098629152020"), caption: "process" },
   { src: tiktokPlayer("7660102136008543508"), caption: "facettes" },
 ];
+
+export const offerFilms: Record<OfferSlug, { src: string; caption: FilmCaption }[]> = {
+  "teeth-whitening": [
+    { src: tiktokPlayer("7702424030854286613"), caption: "perfect" },
+    { src: tiktokPlayer("7694297953707625749"), caption: "hollywood" },
+    { src: tiktokPlayer("7677891201751731476"), caption: "detail" },
+  ],
+  "composite-veneers": [
+    { src: tiktokPlayer("7698321492609600788"), caption: "veneers" },
+    { src: tiktokPlayer("7698611045430037780"), caption: "facettes" },
+    { src: tiktokPlayer("7694297953707625749"), caption: "hollywood" },
+  ],
+  "dental-scaling": [
+    { src: tiktokPlayer("7676940480810142996"), caption: "veneers" },
+    { src: tiktokPlayer("7660604999604505876"), caption: "retainer" },
+    { src: tiktokPlayer("7644514098629152020"), caption: "process" },
+  ],
+};
 
 export const reviews = [
   {
@@ -152,5 +196,5 @@ export const dentistPoints = [
 export const stats = [
   { value: "10", label: "Treatments offered" },
   { value: "You", label: "At the heart of each visit" },
-  { value: "CM", label: "A clinic in Cameroon" },
+  { value: "Douala", label: "Bonaberi" },
 ];
