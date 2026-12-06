@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { nav } from "@/lib/content";
+import { nav, offerPages } from "@/lib/content";
 import { CloseIcon, MenuIcon, PinIcon } from "./icons";
 import { useLocale } from "./language";
 import { Logo } from "./Logo";
@@ -10,6 +10,8 @@ import { Logo } from "./Logo";
 export function Header() {
   const { locale, setLocale, t } = useLocale();
   const pathname = usePathname();
+  const pageOffer = offerPages.find((item) => pathname === `/services/${item.slug}`);
+  const bookHref = pageOffer ? `/book?service=${pageOffer.service}` : "/book";
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const labels: Record<(typeof nav)[number]["id"], string> = {
@@ -98,7 +100,7 @@ export function Header() {
             ))}
           </div>
           <a
-            href="/book"
+            href={bookHref}
             className="inline-flex h-10 items-center rounded-full bg-crimson px-4 text-sm font-semibold text-paper transition hover:brightness-110 sm:h-11 sm:px-5"
           >
             <span className="sm:hidden">{t.book}</span>

@@ -31,11 +31,20 @@ export function Schedule() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("");
+  const [lockedService, setLockedService] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [sendError, setSendError] = useState(false);
   const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.schedule.whatsappText)}`;
   const contactText = `${t.schedule.contactName}\n${t.schedule.phone}`;
+
+  useEffect(() => {
+    const chosen = new URLSearchParams(window.location.search).get("service") ?? "";
+    if (services.some((item) => item.slug === chosen)) {
+      setService(chosen);
+      setLockedService(chosen);
+    }
+  }, []);
 
   useEffect(() => {
     const cssId = "calendly-widget-css";
@@ -83,7 +92,7 @@ export function Schedule() {
           const height = typeof raw === "number" ? raw : parseInt(String(raw), 10);
         const frame = widgetRef.current?.querySelector("iframe");
         if (height > 400 && widgetRef.current && frame) {
-          const next = `${Math.max(height, 1700)}px`;
+          const next = `${Math.min(height, 960)}px`;
           widgetRef.current.style.height = next;
           frame.style.height = next;
         }
@@ -248,20 +257,29 @@ export function Schedule() {
                 </label>
                 <label className="block text-sm">
                   <span className="mb-1.5 block font-medium text-ink/70">{t.booking.service}</span>
-                  <select
-                    name="service"
-                    required
-                    value={service}
-                    onChange={(event) => setService(event.target.value)}
-                    className="h-12 w-full rounded-xl border border-ink/10 bg-white px-4 text-ink outline-none focus:border-crimson"
-                  >
-                    <option value="">{t.booking.selectService}</option>
-                    {services.map((item) => (
-                      <option key={item.slug} value={item.slug}>
-                        {t.serviceCopy[item.slug as ServiceSlug].name}
-                      </option>
-                    ))}
-                  </select>
+                  {lockedService ? (
+                    <>
+                      <input type="hidden" name="service" value={lockedService} />
+                      <p className="flex h-12 items-center rounded-xl border border-ink/10 bg-paper px-4 font-medium text-ink">
+                        {t.serviceCopy[lockedService as ServiceSlug].name}
+                      </p>
+                    </>
+                  ) : (
+                    <select
+                      name="service"
+                      required
+                      value={service}
+                      onChange={(event) => setService(event.target.value)}
+                      className="h-12 w-full rounded-xl border border-ink/10 bg-white px-4 text-ink outline-none focus:border-crimson"
+                    >
+                      <option value="">{t.booking.selectService}</option>
+                      {services.map((item) => (
+                        <option key={item.slug} value={item.slug}>
+                          {t.serviceCopy[item.slug as ServiceSlug].name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </label>
               </div>
               <button
@@ -276,42 +294,44 @@ export function Schedule() {
             </form>
             <div
               ref={widgetRef}
-              className="h-[1700px] overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(11,11,11,0.08)] [&_iframe]:!h-full [&_iframe]:!min-h-full [&_iframe]:w-full"
+              className="h-[860px] overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(11,11,11,0.08)] [&_iframe]:h-full [&_iframe]:w-full"
             />
-
-            {scheduled ? (
-              <div className="mt-8 rounded-[28px] border border-ink/10 bg-white p-6 sm:p-8">
-                <h2 className="font-script text-4xl leading-none text-crimson">{t.schedule.afterTitle}</h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-ink/70">{t.schedule.afterBody}</p>
-                <p className="mt-5 text-sm font-semibold text-ink">
-                  {t.schedule.contactName}
-                  <span className="mt-1 block text-lg tracking-wide">{t.schedule.phone}</span>
-                </p>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-allow-leave="true"
-                    onClick={() => setContacted(true)}
-                    className="inline-flex h-12 items-center justify-center rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110"
-                  >
-                    {t.schedule.chat}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={copyContact}
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-ink/15 px-6 text-sm font-semibold text-ink transition hover:border-crimson hover:text-crimson"
-                  >
-                    {copied ? t.schedule.copied : t.schedule.copy}
-                  </button>
-                </div>
-              </div>
-            ) : null}
           </div>
         </section>
       </main>
       <Footer />
+
+      {scheduled && !contacted ? (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-ink/70 px-5" role="presentation">
+          <div role="dialog" aria-modal="true" aria-labelledby="booked-title" className="w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
+            <h2 id="booked-title" className="font-script text-4xl leading-none text-crimson">{t.schedule.afterTitle}</h2>
+            <p className="mt-4 text-sm leading-relaxed text-ink/70">{t.schedule.afterBody}</p>
+            <p className="mt-5 text-sm font-semibold text-ink">
+              {t.schedule.contactName}
+              <span className="mt-1 block text-lg tracking-wide">{t.schedule.phone}</span>
+            </p>
+            <div className="mt-6 flex flex-col gap-3">
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                data-allow-leave="true"
+                onClick={() => setContacted(true)}
+                className="inline-flex h-12 items-center justify-center rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110"
+              >
+                {t.schedule.chat}
+              </a>
+              <button
+                type="button"
+                onClick={copyContact}
+                className="inline-flex h-12 items-center justify-center rounded-full border border-ink/15 px-6 text-sm font-semibold text-ink transition hover:border-crimson hover:text-crimson"
+              >
+                {copied ? t.schedule.copied : t.schedule.copy}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {warn ? (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/70 px-5" role="presentation">

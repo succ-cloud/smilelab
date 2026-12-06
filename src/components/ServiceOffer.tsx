@@ -15,6 +15,7 @@ export function ServiceOffer({ slug }: { slug: OfferSlug }) {
   const copy = t.offers.items[slug];
   const others = offerPages.filter((item) => item.slug !== slug);
   if (!offer) return null;
+  const bookHref = `/book?service=${offer.service}`;
 
   return (
     <>
@@ -44,7 +45,7 @@ export function ServiceOffer({ slug }: { slug: OfferSlug }) {
             <p className="mt-6 max-w-md text-base leading-relaxed text-paper/75 sm:text-lg">{copy.body}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href="/book"
+                href={bookHref}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110"
               >
                 {t.offers.book}
@@ -93,13 +94,13 @@ export function ServiceOffer({ slug }: { slug: OfferSlug }) {
             </div>
             <div className="mt-10 flex flex-wrap items-start justify-center gap-8">
               {offerFilms[slug].map((film) => (
-                <TikTokFilm key={film.src} {...film} bookHref="/book" watchHref="/#reviews" />
+                <TikTokFilm key={film.src} {...film} bookHref={bookHref} watchHref="/#reviews" />
               ))}
             </div>
           </div>
         </section>
 
-        <Reserved href="/book" />
+        <Reserved href={bookHref} />
 
         <section className="relative overflow-hidden border-t border-ink/10 bg-paper text-ink" aria-label={t.offers.others}>
           <EdgeBloom src="/images/bloom/crimson_blossom_branch.png" side="left" top="55%" shift="-36%" className="w-52 sm:w-72" />
