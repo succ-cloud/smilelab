@@ -64,7 +64,7 @@ export function Header() {
     };
     const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("[data-services-toggle]")) return;
+      if (target?.closest("[data-services-toggle], [data-services-menu]")) return;
       if (servicesRef.current?.contains(target)) return;
       setServicesOpen(false);
     };
@@ -77,7 +77,7 @@ export function Header() {
   }, [open, servicesOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 w-full max-w-full overflow-hidden bg-ink/95 shadow-[0_8px_30px_rgba(0,0,0,0.28)] backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-[60] w-full max-w-full overflow-x-clip bg-ink/95 shadow-[0_8px_30px_rgba(0,0,0,0.28)] backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-[5.5rem] md:px-8">
         <Logo />
 
@@ -105,7 +105,7 @@ export function Header() {
                     {isActive ? <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-flare" /> : null}
                   </button>
                   {servicesOpen ? (
-                    <div className="absolute left-1/2 top-full z-50 w-60 -translate-x-1/2 pt-4">
+                    <div data-services-menu="true" className="absolute left-1/2 top-full z-[90] w-60 -translate-x-1/2 pt-4">
                       <div className="rounded-2xl bg-paper p-2 text-ink shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
                         {offerPages.map((offer) => (
                           <a
@@ -196,13 +196,16 @@ export function Header() {
                   {labels.services}
                 </button>
                 {servicesOpen ? (
-                  <div className="mt-2 grid gap-1 pl-3">
+                  <div data-services-menu="true" className="mt-2 grid gap-1 pl-3">
                     {offerPages.map((offer) => (
                       <a
                         key={offer.slug}
                         href={`/services/${offer.slug}`}
                         className="py-1.5 text-base text-paper/80"
-                        onClick={() => setOpen(false)}
+                        onClick={() => {
+                          setServicesOpen(false);
+                          setOpen(false);
+                        }}
                       >
                         {serviceName(offer.slug)}
                       </a>
