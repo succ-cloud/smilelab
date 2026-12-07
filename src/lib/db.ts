@@ -1,6 +1,7 @@
 import { spawn } from "child_process";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { MongoClient } from "mongodb";
 
 export type Appointment = {
   name: string;
@@ -17,15 +18,106 @@ export type Staff = {
   hash: string;
 };
 
+const ATLAS_HOSTS = [
+  "ac-rc9gmvo-shard-00-00.gkeznj9.mongodb.net:27017",
+  "ac-rc9gmvo-shard-00-01.gkeznj9.mongodb.net:27017",
+  "ac-rc9gmvo-shard-00-02.gkeznj9.mongodb.net:27017",
+];
+
+function hosted() {
+  return Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+}
+
+function atlasUri(uri: string) {
+  if (!uri.startsWith("mongodb+srv://")) return uri;
+  const rest = uri.slice("mongodb+srv://".length);
+  const at = rest.indexOf("@");
+  if (at < 0) return uri;
+  const host = rest.slice(at + 1).split("/")[0].split("?")[0];
+  if (host !== "cluster0.gkeznj9.mongodb.net") return uri;
+  return `mongodb://${rest.slice(0, at)}@${ATLAS_HOSTS.join(",")}/smilelab?authSource=admin&replicaSet=atlas-e86azu-shard-0&tls=true`;
+}
+
+let clientPromise: Promise<MongoClient> | null = null;
+
+function mongoClient() {
+  const uri = process.env["MONGODB_URI"];
+  if (!uri) throw new Error("MONGODB_URI is not set");
+  if (!clientPromise) {
+    const client = new MongoClient(atlasUri(uri), {
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000,
+      maxPoolSize: 1,
+      family: 4,
+    });
+    clientPromise = client.connect().catch((error: unknown) => {
+      clientPromise = null;
+      throw error;
+    });
+  }
+  return clientPromise;
+}
+
+async function runInline<T>(action: string, payload?: unknown): Promise<T> {
+  const db = (await mongoClient()).db("smilelab");
+  if (action === "starts") {
+    const cutoff = new Date(Date.now() - VISIT_MS).toISOString();
+    const rows = await db.collection("appointments").find({ start: { $gt: cutoff } }, { projection: { start: 1 } }).toArray();
+    return rows.map((row) => String(row.start)) as T;
+  }
+  if (action === "save") {
+    const appointments = db.collection("appointments");
+    await appointments.createIndex({ start: 1 }, { unique: true }).catch(() => undefined);
+    try {
+      const body = payload as Omit<Appointment, "createdAt">;
+      await appointments.insertOne({ ...body, createdAt: new Date() });
+      return "saved" as T;
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === 11000) return "taken" as T;
+      throw error;
+    }
+  }
+  if (action === "list") {
+    const rows = await db.collection("appointments").find({}).sort({ start: 1 }).toArray();
+    return rows.map((row) => ({
+      name: String(row.name ?? ""),
+      phone: String(row.phone ?? ""),
+      serviceName: String(row.serviceName ?? ""),
+      start: String(row.start ?? ""),
+      createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : new Date(String(row.createdAt)).toISOString(),
+    })) as T;
+  }
+  if (action === "staff") {
+    const staff = await db.collection("staff").findOne({ username: payload }, { projection: { username: 1, salt: 1, hash: 1 } });
+    return (staff ? { username: String(staff.username), salt: String(staff.salt), hash: String(staff.hash) } : null) as T;
+  }
+  if (action === "link") {
+    await db.collection("links").updateOne({ name: "login" }, { $set: { name: "login", href: "/login" } }, { upsert: true });
+    return true as T;
+  }
+  throw new Error("database");
+}
+
 let chain: Promise<unknown> = Promise.resolve();
 
 function callMongo<T>(action: string, payload?: unknown): Promise<T> {
-  const run = chain.then(() => runMongo<T>(action, payload), () => runMongo<T>(action, payload));
+  const run = chain.then(() => reachMongo<T>(action, payload), () => reachMongo<T>(action, payload));
   chain = run.then(
     () => undefined,
     () => undefined,
   );
   return run;
+}
+
+async function reachMongo<T>(action: string, payload?: unknown) {
+  if (hosted()) return runInline<T>(action, payload);
+  try {
+    return await runMongo<T>(action, payload);
+  } catch (error) {
+    const missing = error instanceof Error && /ENOENT|no such file/i.test(error.message);
+    if (missing) return runInline<T>(action, payload);
+    throw error;
+  }
 }
 
 function runMongo<T>(action: string, payload?: unknown): Promise<T> {
@@ -130,12 +222,17 @@ export async function bookedStarts() {
 export async function saveAppointment(appointment: Omit<Appointment, "createdAt">) {
   try {
     return await callMongo<"saved" | "taken">("save", appointment);
-  } catch {
-    const local = await readLocal();
-    if (local.some((row) => overlaps(row.start, appointment.start))) return "taken" as const;
-    local.push({ ...appointment, createdAt: new Date().toISOString() });
-    await writeLocal(local);
-    return "saved" as const;
+  } catch (error) {
+    if (hosted()) throw error;
+    try {
+      const local = await readLocal();
+      if (local.some((row) => overlaps(row.start, appointment.start))) return "taken" as const;
+      local.push({ ...appointment, createdAt: new Date().toISOString() });
+      await writeLocal(local);
+      return "saved" as const;
+    } catch {
+      throw error;
+    }
   }
 }
 

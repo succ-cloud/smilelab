@@ -3,6 +3,7 @@ import { listOpenDays, reserveSlot } from "@/lib/availability";
 import { services } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function GET() {
   try {
@@ -34,7 +35,17 @@ export async function POST(request: Request) {
     if (result === "taken") return NextResponse.json({ ok: false, error: "taken" }, { status: 409 });
     if (result === "invalid") return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "failed";
+    const safe = message.replace(/mongodb(\+srv)?:\/\/[^@\s]+@/gi, "mongodb$1://***@").slice(0, 180);
+    console.error("reserve", safe);
+    const reason = /MONGODB_URI/.test(safe)
+      ? "config"
+      : /Cannot find module/.test(safe)
+        ? "bundle"
+        : /whitelist|timed out|ECONN|ENOTFOUND|TLS|ssl|getaddrinfo/i.test(safe)
+          ? "network"
+          : "database";
+    return NextResponse.json({ ok: false, error: "unavailable", reason, detail: safe }, { status: 503 });
   }
 }
