@@ -19,6 +19,7 @@ export function Header() {
   const servicesButtonRef = useRef<HTMLButtonElement>(null);
   const closeServicesTimer = useRef<number | null>(null);
   const [servicesPos, setServicesPos] = useState({ top: 0, left: 0 });
+  const [wideNav, setWideNav] = useState(false);
   const [active, setActive] = useState("home");
   const serviceName = (slug: OfferSlug) => {
     const item = t.offers.items[slug];
@@ -57,6 +58,14 @@ export function Header() {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const apply = () => setWideNav(media.matches);
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
 
   function placeServicesMenu() {
     const rect = servicesButtonRef.current?.getBoundingClientRect();
@@ -137,7 +146,7 @@ export function Header() {
                     {labels.services}
                     {isActive ? <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-flare" /> : null}
                   </button>
-                  {servicesOpen
+                  {servicesOpen && wideNav
                     ? createPortal(
                         <div
                           data-services-menu="true"

@@ -63,6 +63,15 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    if (!media.matches) return;
+    const timer = window.setTimeout(() => {
+      setIndex((value) => (value + 1) % reviews.length);
+    }, 10000);
+    return () => window.clearTimeout(timer);
+  }, [index]);
+
+  useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
     let frame = 0;
     const tick = () => {
@@ -119,7 +128,7 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
           </div>
         </div>
 
-        <div className="mt-10 md:hidden">
+        <div className="story-orbit mt-10 md:hidden">
           <ReviewCard featured review={reviews[index]} quote={t.reviews.quotes[index]} stars={t.reviews.stars} />
         </div>
 
