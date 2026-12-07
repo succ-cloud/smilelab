@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { nav, offerPages } from "@/lib/content";
+import { nav, offerPages, type OfferSlug } from "@/lib/content";
 import { CloseIcon, MenuIcon, PinIcon } from "./icons";
 import { useLocale } from "./language";
 import { Logo } from "./Logo";
@@ -13,7 +13,13 @@ export function Header() {
   const pageOffer = offerPages.find((item) => pathname === `/services/${item.slug}`);
   const bookHref = pageOffer ? `/book?service=${pageOffer.service}` : "/book";
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const servicesRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState("home");
+  const serviceName = (slug: OfferSlug) => {
+    const item = t.offers.items[slug];
+    return `${item.title} ${item.accent}`;
+  };
   const labels: Record<(typeof nav)[number]["id"], string> = {
     home: t.nav.home,
     about: t.nav.about,
@@ -49,13 +55,26 @@ export function Header() {
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !servicesOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        setServicesOpen(false);
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-services-toggle]")) return;
+      if (servicesRef.current?.contains(target)) return;
+      setServicesOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open, servicesOpen]);
 
   return (
     <header
@@ -66,7 +85,53 @@ export function Header() {
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label={t.navPrimary}>
           {nav.map((item) => {
-            const isActive = pathname === "/" && active === item.id;
+            const isActive = item.id === "services" ? pathname.startsWith("/services") : pathname === "/" && active === item.id;
+            if (item.id === "services") {
+              return (
+                <div
+                  key={item.id}
+                  ref={servicesRef}
+                  className="relative"
+                  onMouseEnter={() => setServicesOpen(true)}
+                  onMouseLeave={() => setServicesOpen(false)}
+                >
+                  <button
+                    type="button"
+                    data-services-toggle="true"
+                    aria-expanded={servicesOpen}
+                    aria-haspopup="true"
+                    onClick={() => setServicesOpen(true)}
+                    className={`relative text-sm font-medium transition ${isActive || servicesOpen ? "text-paper" : "text-paper/75 hover:text-paper"}`}
+                  >
+                    {labels.services}
+                    {isActive ? <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-flare" /> : null}
+                  </button>
+                  {servicesOpen ? (
+                    <div className="absolute left-1/2 top-full z-50 w-60 -translate-x-1/2 pt-4">
+                      <div className="rounded-2xl bg-paper p-2 text-ink shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+                        {offerPages.map((offer) => (
+                          <a
+                            key={offer.slug}
+                            href={`/services/${offer.slug}`}
+                            className="block rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-crimson hover:text-paper"
+                            onClick={() => setServicesOpen(false)}
+                          >
+                            {serviceName(offer.slug)}
+                          </a>
+                        ))}
+                        <a
+                          href="/#services"
+                          className="mt-1 block rounded-xl border-t border-ink/10 px-3 py-2.5 text-sm font-semibold text-crimson transition hover:bg-crimson hover:text-paper"
+                          onClick={() => setServicesOpen(false)}
+                        >
+                          {t.nav.allServices}
+                        </a>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            }
             return (
               <a
                 key={item.id}
@@ -120,16 +185,47 @@ export function Header() {
 
       {open ? (
         <nav className="border-t border-white/10 bg-ink px-5 py-3 lg:hidden" aria-label={t.navMobile}>
-          {nav.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              className="block border-b border-white/10 py-3.5 text-lg font-medium text-paper"
-              onClick={() => setOpen(false)}
-            >
-              {labels[item.id]}
-            </a>
-          ))}
+          {nav.map((item) =>
+            item.id === "services" ? (
+              <div key={item.id} className="border-b border-white/10 py-3.5">
+                <button
+                  type="button"
+                  data-services-toggle="true"
+                  aria-expanded={servicesOpen}
+                  onClick={() => setServicesOpen((value) => !value)}
+                  className="text-lg font-medium text-paper"
+                >
+                  {labels.services}
+                </button>
+                {servicesOpen ? (
+                  <div className="mt-2 grid gap-1 pl-3">
+                    {offerPages.map((offer) => (
+                      <a
+                        key={offer.slug}
+                        href={`/services/${offer.slug}`}
+                        className="py-1.5 text-base text-paper/80"
+                        onClick={() => setOpen(false)}
+                      >
+                        {serviceName(offer.slug)}
+                      </a>
+                    ))}
+                    <a href="/#services" className="py-1.5 text-base font-semibold text-flare" onClick={() => setOpen(false)}>
+                      {t.nav.allServices}
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <a
+                key={item.id}
+                href={item.href}
+                className="block border-b border-white/10 py-3.5 text-lg font-medium text-paper"
+                onClick={() => setOpen(false)}
+              >
+                {labels[item.id]}
+              </a>
+            ),
+          )}
         </nav>
       ) : null}
     </header>

@@ -3,10 +3,10 @@
 import { offerFilms, offerPages, type OfferSlug } from "@/lib/content";
 import { ArrowRightIcon, PinIcon, PlayIcon } from "./icons";
 import { useLocale } from "./language";
-import { EdgeBloom } from "./EdgeBloom";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { Reserved } from "./Reserved";
+import { Reviews } from "./Reviews";
 import { TikTokFilm } from "./TikTokFilm";
 
 export function ServiceOffer({ slug }: { slug: OfferSlug }) {
@@ -100,11 +100,11 @@ export function ServiceOffer({ slug }: { slug: OfferSlug }) {
           </div>
         </section>
 
+        <Reviews showFilms={false} />
         <Reserved href={bookHref} />
 
-        <section className="relative overflow-hidden border-t border-ink/10 bg-paper text-ink" aria-label={t.offers.others}>
-          <EdgeBloom src="/images/bloom/crimson_blossom_branch.png" side="left" top="55%" shift="-36%" className="w-52 sm:w-72" />
-          <div className="relative z-10 mx-auto max-w-[1180px] px-5 py-14 sm:px-8 sm:py-16">
+        <section className="border-t border-ink/10 bg-paper text-ink" aria-label={t.offers.others}>
+          <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8 sm:py-16">
             <p className="font-script text-3xl leading-none text-crimson sm:text-4xl">{t.offers.others}</p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {others.map((item) => {

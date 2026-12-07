@@ -34,6 +34,9 @@ export function Footer() {
               {labels[item.id]}
             </a>
           ))}
+          <a href="/login" className="transition hover:text-paper">
+            {t.desk.signIn}
+          </a>
         </nav>
       </div>
       <p className="px-5 pb-8 text-center text-xs text-paper/40">

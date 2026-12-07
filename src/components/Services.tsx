@@ -4,7 +4,6 @@ import { serviceFilms, services } from "@/lib/content";
 import type { ServiceSlug } from "@/lib/i18n";
 import { ArrowRightIcon } from "./icons";
 import { useLocale } from "./language";
-import { EdgeBloom } from "./EdgeBloom";
 import { TikTokFilm } from "./TikTokFilm";
 import { useSite } from "./site-context";
 
@@ -14,9 +13,6 @@ export function Services() {
 
   return (
     <section id="services" className="relative z-20 -mt-16 overflow-hidden rounded-t-[2.5rem] bg-paper pb-20 pt-16 shadow-[0_-24px_60px_rgba(0,0,0,0.18)] sm:rounded-t-[3.5rem] sm:pb-24 sm:pt-20">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden">
-        <EdgeBloom src="/images/bloom/crimson_blossom_branch.png" side="left" top="72%" shift="-42%" className="w-48 sm:w-64" />
-      </div>
       <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

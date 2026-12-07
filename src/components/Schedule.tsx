@@ -1,28 +1,98 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { services } from "@/lib/content";
 import type { ServiceSlug } from "@/lib/i18n";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
-import { EdgeBloom } from "./EdgeBloom";
 import { useLocale } from "./language";
 
-const CALENDLY_URL = "https://calendly.com/successbongnwi416/new-meeting?primary_color=8b0d1a";
 const WHATSAPP_NUMBER = "237653759110";
 const BOOKING_EMAILS = ["njohjampreciousanwi@gmail.com", "bongnwisuccess8@gmail.com"];
+const ZONE = "Africa/Douala";
 
-declare global {
-  interface Window {
-    Calendly?: {
-      initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void;
-    };
-  }
+type OpenDay = { date: string; spots: string[] };
+type MonthCursor = { year: number; month: number };
+
+function parseMonth(date: string): MonthCursor {
+  const [year, month] = date.split("-").map(Number);
+  return { year, month };
+}
+
+function dateKey(year: number, month: number, day: number) {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function daysInMonth(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function shiftMonth(cursor: MonthCursor, delta: number): MonthCursor {
+  const next = new Date(Date.UTC(cursor.year, cursor.month - 1 + delta, 1));
+  return { year: next.getUTCFullYear(), month: next.getUTCMonth() + 1 };
+}
+
+function monthTouches(cursor: MonthCursor, start: string, end: string) {
+  const first = dateKey(cursor.year, cursor.month, 1);
+  const last = dateKey(cursor.year, cursor.month, daysInMonth(cursor.year, cursor.month));
+  return last >= start && first <= end;
+}
+
+function weekdayOffset(year: number, month: number) {
+  const name = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: ZONE }).format(new Date(Date.UTC(year, month - 1, 1, 12)));
+  return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(name);
+}
+
+function weekdayLabels(locale: string) {
+  const monday = new Date(Date.UTC(2026, 0, 5, 12));
+  return Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(monday.getTime() + index * 86400000)),
+  );
+}
+
+function todayKey() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+function formatTime(start: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: ZONE,
+  }).format(new Date(start));
+}
+
+function formatLong(date: string, locale: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: ZONE,
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
+function monthTitle(cursor: MonthCursor, locale: string) {
+  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(cursor.year, cursor.month - 1, 1)));
+}
+
+function formatStamp(start: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: ZONE,
+  }).format(new Date(start));
 }
 
 export function Schedule() {
-  const { t } = useLocale();
-  const widgetRef = useRef<HTMLDivElement>(null);
+  const { locale, t } = useLocale();
+  const formRef = useRef<HTMLFormElement>(null);
+  const takenRef = useRef(new Set<string>());
+  const loadedRef = useRef(false);
   const [scheduled, setScheduled] = useState(false);
   const [contacted, setContacted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -32,10 +102,17 @@ export function Schedule() {
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("");
   const [lockedService, setLockedService] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [sendError, setSendError] = useState(false);
-  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.schedule.whatsappText)}`;
+  const [days, setDays] = useState<OpenDay[]>([]);
+  const [day, setDay] = useState("");
+  const [rangeStart, setRangeStart] = useState("");
+  const [rangeEnd, setRangeEnd] = useState("");
+  const [view, setView] = useState<MonthCursor | null>(null);
+  const [loadingTimes, setLoadingTimes] = useState(true);
+  const [timesError, setTimesError] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [reserving, setReserving] = useState<string | null>(null);
+  const [reservedLabel, setReservedLabel] = useState("");
+  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(reservedLabel ? `${t.schedule.whatsappText} ${reservedLabel}` : t.schedule.whatsappText)}`;
   const contactText = `${t.schedule.contactName}\n${t.schedule.phone}`;
 
   useEffect(() => {
@@ -47,60 +124,41 @@ export function Schedule() {
   }, []);
 
   useEffect(() => {
-    const cssId = "calendly-widget-css";
-    if (!document.getElementById(cssId)) {
-      const link = document.createElement("link");
-      link.id = cssId;
-      link.rel = "stylesheet";
-      link.href = "https://assets.calendly.com/assets/external/widget.css";
-      document.head.appendChild(link);
-    }
-
-    const parent = widgetRef.current;
-    if (!parent) return;
-
-    const mount = () => {
-      if (!parent || !window.Calendly) return;
-      parent.innerHTML = "";
-      window.Calendly.initInlineWidget({ url: CALENDLY_URL, parentElement: parent });
-    };
-
-    if (window.Calendly) {
-      mount();
-      return;
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>("script[data-calendly-widget]");
-    if (existing) {
-      existing.addEventListener("load", mount);
-      return () => existing.removeEventListener("load", mount);
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://assets.calendly.com/assets/external/widget.js";
-    script.async = true;
-    script.dataset.calendlyWidget = "true";
-    script.onload = mount;
-    document.body.appendChild(script);
-  }, []);
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== "https://calendly.com") return;
-      if (event.data?.event === "calendly.page_height") {
-        const raw = event.data.payload?.height;
-          const height = typeof raw === "number" ? raw : parseInt(String(raw), 10);
-        const frame = widgetRef.current?.querySelector("iframe");
-        if (height > 400 && widgetRef.current && frame) {
-          const next = `${Math.min(height, 960)}px`;
-          widgetRef.current.style.height = next;
-          frame.style.height = next;
-        }
+    let cancel = false;
+    let running = false;
+    async function load() {
+      if (running) return;
+      running = true;
+      try {
+        const response = await fetch("/api/slots", { cache: "no-store" });
+        if (!response.ok) throw new Error("slots");
+        const body = (await response.json()) as { days?: OpenDay[]; rangeStart?: string; rangeEnd?: string };
+        if (cancel) return;
+        const next = (Array.isArray(body.days) ? body.days : [])
+          .map((item) => ({ ...item, spots: item.spots.filter((spot) => !takenRef.current.has(spot)) }))
+          .filter((item) => item.spots.length > 0);
+        const start = typeof body.rangeStart === "string" ? body.rangeStart : (next[0]?.date ?? "");
+        const end = typeof body.rangeEnd === "string" ? body.rangeEnd : (next.at(-1)?.date ?? "");
+        loadedRef.current = true;
+        setDays(next);
+        setRangeStart(start);
+        setRangeEnd(end);
+        setDay((current) => (next.some((item) => item.date === current) ? current : (next[0]?.date ?? "")));
+        setView((current) => current ?? (next[0] ? parseMonth(next[0].date) : start ? parseMonth(start) : current));
+        setTimesError(false);
+      } catch {
+        if (!cancel && !loadedRef.current) setTimesError(true);
+      } finally {
+        running = false;
+        if (!cancel) setLoadingTimes(false);
       }
-      if (event.data?.event === "calendly.event_scheduled") setScheduled(true);
+    }
+    void load();
+    const timer = window.setInterval(() => void load(), 20000);
+    return () => {
+      cancel = true;
+      window.clearInterval(timer);
     };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
   }, []);
 
   useEffect(() => {
@@ -163,48 +221,72 @@ export function Schedule() {
     if (pending) window.location.assign(pending);
   }
 
-  async function sendDetails(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSendError(false);
-    const data = new FormData(event.currentTarget);
+  function dropSpot(start: string) {
+    takenRef.current.add(start);
+    setDays((current) => {
+      const next = current
+        .map((item) => ({ ...item, spots: item.spots.filter((spot) => spot !== start) }))
+        .filter((item) => item.spots.length > 0);
+      setDay((currentDay) => (next.some((item) => item.date === currentDay) ? currentDay : (next[0]?.date ?? "")));
+      return next;
+    });
+  }
+
+  async function reserve(start: string) {
+    const form = formRef.current;
+    if (!form?.reportValidity()) return;
+    const data = new FormData(form);
     const nextName = String(data.get("name") ?? "").trim();
     const nextPhone = String(data.get("phone") ?? "").trim();
     const nextService = String(data.get("service") ?? "").trim();
     if (nextName.length < 2 || nextPhone.replace(/\D/g, "").length < 8 || !nextService) return;
     const chosen = services.find((item) => item.slug === nextService);
     if (!chosen) {
-      setSendError(true);
+      setNotice(t.schedule.reserveError);
       return;
     }
-    setSending(true);
+    setNotice("");
+    setReserving(start);
     try {
-      const results = await Promise.all(
-        BOOKING_EMAILS.map(async (email) => {
-          const response = await fetch(`https://formsubmit.co/ajax/${email}`, {
+      const response = await fetch("/api/slots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ start, name: nextName, phone: nextPhone, service: nextService }),
+      });
+      if (response.status === 409) {
+        setNotice(t.schedule.taken);
+        dropSpot(start);
+        return;
+      }
+      if (!response.ok) {
+        setNotice(t.schedule.reserveError);
+        return;
+      }
+      const label = formatStamp(start);
+      setReservedLabel(label);
+      dropSpot(start);
+      setScheduled(true);
+      void Promise.all(
+        BOOKING_EMAILS.map((email) =>
+          fetch(`https://formsubmit.co/ajax/${email}`, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
               name: nextName,
               phone: nextPhone,
               service: chosen.name,
+              time: label,
               _subject: `The Smile Lab booking — ${nextName}`,
               _template: "table",
               _captcha: "false",
             }),
-          });
-          const body = (await response.json().catch(() => null)) as { success?: string | boolean } | null;
-          return response.ok && String(body?.success) !== "false";
-        }),
-      );
-      if (results.some((ok) => !ok)) {
-        setSendError(true);
-        return;
-      }
-      setSent(true);
+          }),
+        ),
+      ).catch(() => undefined);
     } catch {
-      setSendError(true);
+      setNotice(t.schedule.reserveError);
     } finally {
-      setSending(false);
+      setReserving(null);
     }
   }
 
@@ -220,7 +302,6 @@ export function Schedule() {
       <Header />
       <main>
         <section className="relative bg-paper px-3 pb-10 pt-24 text-ink sm:px-6 sm:pt-28">
-          <EdgeBloom src="/images/bloom/crimson_blossom_branch.png" side="right" top="8%" shift="48%" className="w-36 sm:w-48" />
           <div className="relative z-10 mx-auto max-w-[1180px]">
             <div className="mb-4 text-center">
               <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.schedule.eyebrow}</p>
@@ -230,7 +311,11 @@ export function Schedule() {
               </h1>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">{t.schedule.body}</p>
             </div>
-            <form onSubmit={sendDetails} className="mb-6 rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,11,11,0.08)] sm:p-6">
+            <form
+              ref={formRef}
+              onSubmit={(event) => event.preventDefault()}
+              className="mb-6 rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,11,11,0.08)] sm:p-6"
+            >
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block text-sm">
                   <span className="mb-1.5 block font-medium text-ink/70">{t.booking.fullName}</span>
@@ -282,20 +367,95 @@ export function Schedule() {
                   )}
                 </label>
               </div>
-              <button
-                type="submit"
-                disabled={sending}
-                className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110 disabled:opacity-60"
-              >
-                {sending ? t.schedule.sending : t.schedule.send}
-              </button>
-              {sent ? <p className="mt-3 text-sm font-medium text-crimson">{t.schedule.sent}</p> : null}
-              {sendError ? <p className="mt-3 text-sm font-medium text-crimson">{t.schedule.sendError}</p> : null}
             </form>
-            <div
-              ref={widgetRef}
-              className="h-[860px] overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(11,11,11,0.08)] [&_iframe]:h-full [&_iframe]:w-full"
-            />
+            <div className="rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,11,11,0.08)] sm:p-6">
+              <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson">{t.schedule.timesEyebrow}</p>
+              {loadingTimes ? <p className="mt-4 text-sm text-ink/70">{t.schedule.loadingTimes}</p> : null}
+              {!loadingTimes && timesError ? <p className="mt-4 text-sm font-medium text-crimson">{t.schedule.loadError}</p> : null}
+              {!loadingTimes && !timesError && days.length === 0 ? <p className="mt-4 text-sm text-ink/70">{t.schedule.noDays}</p> : null}
+              {!loadingTimes && !timesError && days.length > 0 && view ? (
+                <div className="mt-5 grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{t.schedule.pickDate}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <button
+                        type="button"
+                        aria-label={t.schedule.prevMonth}
+                        disabled={!monthTouches(shiftMonth(view, -1), rangeStart, rangeEnd)}
+                        onClick={() => setView((current) => (current ? shiftMonth(current, -1) : current))}
+                        className="grid size-9 place-items-center rounded-full text-ink transition hover:bg-paper disabled:opacity-30"
+                      >
+                        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
+                          <path d="M14.5 6 8.5 12l6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      <p className="text-sm font-semibold capitalize text-ink">{monthTitle(view, locale)}</p>
+                      <button
+                        type="button"
+                        aria-label={t.schedule.nextMonth}
+                        disabled={!monthTouches(shiftMonth(view, 1), rangeStart, rangeEnd)}
+                        onClick={() => setView((current) => (current ? shiftMonth(current, 1) : current))}
+                        className="grid size-9 place-items-center rounded-full text-ink transition hover:bg-paper disabled:opacity-30"
+                      >
+                        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
+                          <path d="m9.5 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-ink/45">
+                      {weekdayLabels(locale).map((label) => (
+                        <span key={label}>{label}</span>
+                      ))}
+                    </div>
+                    <div className="mt-1 grid grid-cols-7 gap-1">
+                      {Array.from({ length: weekdayOffset(view.year, view.month) }, (_, index) => (
+                        <span key={`pad-${index}`} />
+                      ))}
+                      {Array.from({ length: daysInMonth(view.year, view.month) }, (_, index) => {
+                        const key = dateKey(view.year, view.month, index + 1);
+                        const open = days.some((item) => item.date === key);
+                        const selected = key === day;
+                        const today = key === todayKey();
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            disabled={!open}
+                            aria-pressed={selected}
+                            aria-label={formatLong(key, locale)}
+                            onClick={() => setDay(key)}
+                            className={`mx-auto grid size-10 place-items-center rounded-full text-sm transition ${selected ? "bg-crimson font-semibold text-paper" : open ? `font-semibold text-ink hover:bg-crimson/10 ${today ? "ring-1 ring-crimson/50" : ""}` : "text-ink/25"}`}
+                          >
+                            {index + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{day ? formatLong(day, locale) : t.schedule.pickTime}</p>
+                    <p className="mt-1 text-xs text-ink/55">{t.schedule.pickTime}</p>
+                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {(days.find((item) => item.date === day)?.spots ?? []).map((start) => (
+                        <button
+                          key={start}
+                          type="button"
+                          disabled={reserving !== null}
+                          onClick={() => void reserve(start)}
+                          className="h-12 rounded-full border border-ink/10 text-sm font-semibold text-ink transition hover:border-crimson hover:text-crimson disabled:opacity-60"
+                        >
+                          {reserving === start ? t.schedule.reserving : formatTime(start, locale)}
+                        </button>
+                      ))}
+                    </div>
+                    {(days.find((item) => item.date === day)?.spots.length ?? 0) === 0 ? (
+                      <p className="mt-4 text-sm text-ink/70">{t.schedule.noTimes}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+              {notice ? <p className="mt-4 text-sm font-medium text-crimson">{notice}</p> : null}
+            </div>
           </div>
         </section>
       </main>
