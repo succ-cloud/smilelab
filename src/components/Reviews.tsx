@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { reviews, storyFilms } from "@/lib/content";
-import { QuoteIcon, StarIcon } from "./icons";
+import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon, StarIcon } from "./icons";
 import { useLocale } from "./language";
 import { TikTokFilm } from "./TikTokFilm";
 
@@ -60,8 +60,10 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
   const { t } = useLocale();
   const spinRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
     let frame = 0;
     const tick = () => {
       const running = spinRef.current?.getAnimations()[0];
@@ -73,23 +75,55 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
       setActive((current) => (current === next ? current : next));
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const start = () => {
+      cancelAnimationFrame(frame);
+      if (media.matches) frame = requestAnimationFrame(tick);
+    };
+    start();
+    media.addEventListener("change", start);
+    return () => {
+      cancelAnimationFrame(frame);
+      media.removeEventListener("change", start);
+    };
   }, []);
 
   return (
     <section id="reviews" className="relative bg-paper py-20 text-ink sm:py-24">
       <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-8">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.reviews.eyebrow}</p>
-          <h2 className="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
-            {t.reviews.title}{" "}
-            <span className="font-script text-[1.28em] font-normal leading-none text-crimson">{t.reviews.titleAccent}</span>
-            {t.reviews.titleEnd ? ` ${t.reviews.titleEnd}` : ""}
-          </h2>
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.reviews.eyebrow}</p>
+            <h2 className="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
+              {t.reviews.title}{" "}
+              <span className="font-script text-[1.28em] font-normal leading-none text-crimson">{t.reviews.titleAccent}</span>
+              {t.reviews.titleEnd ? ` ${t.reviews.titleEnd}` : ""}
+            </h2>
+          </div>
+          <div className="flex shrink-0 gap-2 md:hidden">
+            <button
+              type="button"
+              aria-label={t.reviews.previous}
+              onClick={() => setIndex((value) => (value - 1 + reviews.length) % reviews.length)}
+              className="grid size-11 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-crimson hover:text-crimson"
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              type="button"
+              aria-label={t.reviews.next}
+              onClick={() => setIndex((value) => (value + 1) % reviews.length)}
+              className="grid size-11 place-items-center rounded-full bg-crimson text-paper transition hover:brightness-110"
+            >
+              <ChevronRightIcon />
+            </button>
+          </div>
         </div>
 
-        <div className="story-wheel" aria-label={t.reviews.eyebrow}>
+        <div className="mt-10 md:hidden">
+          <ReviewCard featured review={reviews[index]} quote={t.reviews.quotes[index]} stars={t.reviews.stars} />
+        </div>
+
+        <div className="story-wheel hidden md:block" aria-label={t.reviews.eyebrow}>
           <div ref={spinRef} className="story-wheel-spin">
             {reviews.map((review, index) =>
               index === active ? null : (
