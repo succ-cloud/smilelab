@@ -153,17 +153,17 @@ export function SectionThread({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative overflow-x-clip">
+    <div ref={rootRef} className="relative max-w-full overflow-x-hidden">
       {shape.motifs.length > 0 ? (
         <svg
-          className="thread-sway pointer-events-none absolute left-0 top-0 z-30 overflow-visible"
+          className="thread-sway pointer-events-none absolute left-0 top-0 z-30 max-w-full overflow-hidden"
           width={shape.width}
           height={shape.height}
           viewBox={`0 0 ${shape.width} ${shape.height}`}
           aria-hidden="true"
         >
           <defs>
-            <filter id={glowId} x="-80%" y="-40%" width="260%" height="180%">
+            <filter id={glowId} x="-8%" y="-8%" width="116%" height="116%">
               <feGaussianBlur stdDeviation="10" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />

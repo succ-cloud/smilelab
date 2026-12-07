@@ -77,10 +77,8 @@ export function Header() {
   }, [open, servicesOpen]);
 
   return (
-    <header
-      className="fixed inset-x-0 top-0 z-50 bg-ink/95 shadow-[0_8px_30px_rgba(0,0,0,0.28)] backdrop-blur-md"
-    >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 md:h-[5.5rem] md:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 w-full max-w-full overflow-hidden bg-ink/95 shadow-[0_8px_30px_rgba(0,0,0,0.28)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-[5.5rem] md:px-8">
         <Logo />
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label={t.navPrimary}>
@@ -146,7 +144,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 md:gap-5">
           <p className="hidden items-center gap-2 text-sm font-medium text-paper/85 xl:flex">
             <PinIcon className="size-4 text-flare" />
             {t.town}
@@ -166,7 +164,7 @@ export function Header() {
           </div>
           <a
             href={bookHref}
-            className="inline-flex h-10 items-center rounded-full bg-crimson px-4 text-sm font-semibold text-paper transition hover:brightness-110 sm:h-11 sm:px-5"
+            className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-crimson px-3 text-sm font-semibold text-paper transition hover:brightness-110 sm:h-11 sm:px-5"
           >
             <span className="sm:hidden">{t.book}</span>
             <span className="hidden sm:inline">{t.bookAppointment}</span>

@@ -27,7 +27,7 @@ export function Services() {
           </p>
         </div>
 
-        <div className="service-mask relative mt-8 overflow-hidden py-3 motion-reduce:overflow-x-auto">
+        <div className="service-mask relative mt-8 max-w-full py-3">
           <div className="service-marquee flex w-max">
             {[0, 1].map((duplicate) => (
               <ul key={duplicate} className={`flex gap-5 pr-5 ${duplicate === 1 ? "motion-reduce:hidden" : ""}`} aria-hidden={duplicate === 1}>
