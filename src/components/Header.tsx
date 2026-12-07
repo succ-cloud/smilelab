@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { nav, offerPages, type OfferSlug } from "@/lib/content";
 import { CloseIcon, MenuIcon, PinIcon } from "./icons";
@@ -15,6 +16,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
+  const servicesButtonRef = useRef<HTMLButtonElement>(null);
+  const closeServicesTimer = useRef<number | null>(null);
+  const [servicesPos, setServicesPos] = useState({ top: 0, left: 0 });
   const [active, setActive] = useState("home");
   const serviceName = (slug: OfferSlug) => {
     const item = t.offers.items[slug];
@@ -54,6 +58,34 @@ export function Header() {
     };
   }, [open]);
 
+  function placeServicesMenu() {
+    const rect = servicesButtonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setServicesPos({ top: rect.bottom, left: rect.left + rect.width / 2 });
+  }
+
+  function showServices() {
+    if (closeServicesTimer.current) window.clearTimeout(closeServicesTimer.current);
+    placeServicesMenu();
+    setServicesOpen(true);
+  }
+
+  function hideServicesSoon() {
+    if (closeServicesTimer.current) window.clearTimeout(closeServicesTimer.current);
+    closeServicesTimer.current = window.setTimeout(() => setServicesOpen(false), 220);
+  }
+
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const place = () => placeServicesMenu();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [servicesOpen]);
+
   useEffect(() => {
     if (!open && !servicesOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -90,43 +122,53 @@ export function Header() {
                   key={item.id}
                   ref={servicesRef}
                   className="relative"
-                  onMouseEnter={() => setServicesOpen(true)}
-                  onMouseLeave={() => setServicesOpen(false)}
+                  onMouseEnter={showServices}
+                  onMouseLeave={hideServicesSoon}
                 >
                   <button
+                    ref={servicesButtonRef}
                     type="button"
                     data-services-toggle="true"
                     aria-expanded={servicesOpen}
                     aria-haspopup="true"
-                    onClick={() => setServicesOpen(true)}
+                    onClick={showServices}
                     className={`relative text-sm font-medium transition ${isActive || servicesOpen ? "text-paper" : "text-paper/75 hover:text-paper"}`}
                   >
                     {labels.services}
                     {isActive ? <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-flare" /> : null}
                   </button>
-                  {servicesOpen ? (
-                    <div data-services-menu="true" className="absolute left-1/2 top-full z-[90] w-60 -translate-x-1/2 pt-4">
-                      <div className="rounded-2xl bg-paper p-2 text-ink shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
-                        {offerPages.map((offer) => (
-                          <a
-                            key={offer.slug}
-                            href={`/services/${offer.slug}`}
-                            className="block rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-crimson hover:text-paper"
-                            onClick={() => setServicesOpen(false)}
-                          >
-                            {serviceName(offer.slug)}
-                          </a>
-                        ))}
-                        <a
-                          href="/#services"
-                          className="mt-1 block rounded-xl border-t border-ink/10 px-3 py-2.5 text-sm font-semibold text-crimson transition hover:bg-crimson hover:text-paper"
-                          onClick={() => setServicesOpen(false)}
+                  {servicesOpen
+                    ? createPortal(
+                        <div
+                          data-services-menu="true"
+                          className="fixed z-[100] w-60 -translate-x-1/2 pt-3"
+                          style={{ top: servicesPos.top, left: servicesPos.left }}
+                          onMouseEnter={showServices}
+                          onMouseLeave={hideServicesSoon}
                         >
-                          {t.nav.allServices}
-                        </a>
-                      </div>
-                    </div>
-                  ) : null}
+                          <div className="rounded-2xl bg-paper p-2 text-ink shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+                            {offerPages.map((offer) => (
+                              <a
+                                key={offer.slug}
+                                href={`/services/${offer.slug}`}
+                                className="block rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-crimson hover:text-paper"
+                                onClick={() => setServicesOpen(false)}
+                              >
+                                {serviceName(offer.slug)}
+                              </a>
+                            ))}
+                            <a
+                              href="/#services"
+                              className="mt-1 block rounded-xl border-t border-ink/10 px-3 py-2.5 text-sm font-semibold text-crimson transition hover:bg-crimson hover:text-paper"
+                              onClick={() => setServicesOpen(false)}
+                            >
+                              {t.nav.allServices}
+                            </a>
+                          </div>
+                        </div>,
+                        document.body,
+                      )
+                    : null}
                 </div>
               );
             }
