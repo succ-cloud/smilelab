@@ -23,13 +23,13 @@ export function LoginForm() {
         body: JSON.stringify({ username, password }),
       });
       if (!response.ok) {
-        setError(t.desk.mismatch);
+        setError(response.status === 401 ? t.desk.mismatch : t.desk.unavailable);
         return;
       }
       router.push("/appointments");
       router.refresh();
     } catch {
-      setError(t.desk.mismatch);
+      setError(t.desk.unavailable);
     } finally {
       setPending(false);
     }

@@ -80,7 +80,7 @@ export function Header() {
     <header
       className="fixed inset-x-0 top-0 z-50 bg-ink/95 shadow-[0_8px_30px_rgba(0,0,0,0.28)] backdrop-blur-md"
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 md:h-[5.5rem] md:px-8">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 md:h-[5.5rem] md:px-8">
         <Logo />
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label={t.navPrimary}>

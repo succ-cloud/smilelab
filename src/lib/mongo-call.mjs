@@ -37,7 +37,7 @@ function describe(error) {
 
 let client = null;
 try {
-  client = new MongoClient(atlasUri(uri), { serverSelectionTimeoutMS: 4000, connectTimeoutMS: 4000, maxPoolSize: 1 });
+  client = new MongoClient(atlasUri(uri), { serverSelectionTimeoutMS: 2500, connectTimeoutMS: 2500, maxPoolSize: 1, family: 4 });
   await client.connect();
   const db = client.db("smilelab");
   if (action === "starts") {

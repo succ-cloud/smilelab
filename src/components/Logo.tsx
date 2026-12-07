@@ -9,7 +9,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <img
         src="/images/logo-brand.png"
         alt=""
-        className={compact ? "h-10 w-auto object-contain" : "h-9 w-auto object-contain md:h-14 lg:h-[4.25rem]"}
+        className={compact ? "h-10 w-auto max-w-[9.5rem] object-contain" : "h-9 w-auto max-w-[7.5rem] object-contain sm:max-w-none md:h-14 lg:h-[4.25rem]"}
       />
       <span className={`${compact ? "flex" : "hidden md:flex"} flex-col leading-none`}>
         <span className="text-[13px] font-semibold tracking-[0.18em] text-paper sm:text-[15px]">

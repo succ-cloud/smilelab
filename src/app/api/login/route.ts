@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const password = typeof body?.password === "string" ? body.password : "";
   if (username.length < 2 || password.length < 8) return NextResponse.json({ ok: false }, { status: 401 });
   try {
-    await rememberLoginLink();
+    await rememberLoginLink().catch(() => undefined);
     const staff = await findStaff(username);
     if (!staff || !(await passwordMatches(password, staff.salt, staff.hash))) {
       return NextResponse.json({ ok: false }, { status: 401 });

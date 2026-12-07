@@ -7,4 +7,6 @@ out
 next-env.d.ts
 tmp-shots
 data/reserved-slots.json
+data/appointments.json
+data/staff.json
 *.tsbuildinfo

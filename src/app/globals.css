@@ -15,6 +15,11 @@
     scroll-padding-top: 6.5rem;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -114,6 +119,7 @@
   position: relative;
   height: 620px;
   margin-top: 1.5rem;
+  overflow: hidden;
 }
 
 .story-wheel::before {
