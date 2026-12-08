@@ -232,16 +232,18 @@
 @keyframes contact-beep {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(139 13 26 / 0.7);
+    text-shadow: 0 0 0 rgb(139 13 26 / 0);
+    opacity: 1;
   }
 
-  55% {
-    box-shadow: 0 0 0 14px rgb(139 13 26 / 0);
+  50% {
+    text-shadow: 0 0 8px rgb(210 16 44 / 0.35);
+    opacity: 0.78;
   }
 }
 
 .contact-beep {
-  animation: contact-beep 1.15s ease-out infinite;
+  animation: contact-beep 2.8s ease-in-out infinite;
 }
 
 @keyframes story-leave {

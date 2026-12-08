@@ -25,19 +25,13 @@ export function Reserved({ href = "/book" }: { href?: string }) {
           {t.reserved.title}{" "}
           <span className="font-script text-[1.15em] font-normal text-crimson">{t.reserved.accent}</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg">{t.reserved.body}</p>
-        <p className="contact-beep mx-auto mt-6 max-w-xl rounded-2xl bg-crimson px-5 py-4 text-base font-semibold leading-relaxed text-paper sm:text-lg">
-          {t.reserved.point}
+        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg">
+          {t.reserved.body} {t.reserved.pointLead}{" "}
+          <a href={whatsapp} target="_blank" rel="noreferrer" className="contact-beep font-semibold text-crimson">
+            {t.reserved.pointHighlight} {t.schedule.phone}
+          </a>
+          .
         </p>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="contact-beep mt-5 inline-flex flex-col items-center justify-center rounded-full border-2 border-crimson bg-white px-6 py-3 text-sm font-semibold text-crimson transition hover:bg-crimson hover:text-paper"
-        >
-          {t.reserved.whatsapp}
-          <span className="mt-0.5 text-base tracking-wide">{t.schedule.phone}</span>
-        </a>
         <a
           href={href}
           className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-paper transition hover:brightness-110"
