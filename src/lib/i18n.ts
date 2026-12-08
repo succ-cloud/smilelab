@@ -150,8 +150,7 @@ const en = {
     accent: "reserved",
     body: "The advantage of booking now is your time. You choose the most comfortable hour to come, and that spot is reserved for you.",
     pointLead: "Book an appointment, and",
-    pointHighlight: "reach the doctor directly on WhatsApp",
-    whatsappText: "Hello smile-lab, I would like to book an appointment at The Smile Lab.",
+    pointHighlight: "you will receive both the contact and the link to the doctor's WhatsApp",
   },
   schedule: {
     eyebrow: "Book your visit",
@@ -413,8 +412,7 @@ const fr: typeof en = {
     accent: "réservé",
     body: "L'avantage de réserver maintenant, c'est votre temps. Vous choisissez l'heure la plus confortable pour venir, et cette place vous est réservée.",
     pointLead: "Prenez rendez-vous, et",
-    pointHighlight: "joignez le médecin directement sur WhatsApp",
-    whatsappText: "Bonjour smile-lab, je souhaite prendre rendez-vous à The Smile Lab.",
+    pointHighlight: "vous recevrez le contact ainsi que le lien vers le WhatsApp du médecin",
   },
   schedule: {
     eyebrow: "Réservez votre visite",

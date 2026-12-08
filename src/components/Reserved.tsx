@@ -4,11 +4,8 @@ import { EdgeBloom } from "./EdgeBloom";
 import { ArrowRightIcon } from "./icons";
 import { useLocale } from "./language";
 
-const WHATSAPP_NUMBER = "237653759110";
-
 export function Reserved({ href = "/book" }: { href?: string }) {
   const { t } = useLocale();
-  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.reserved.whatsappText)}`;
 
   return (
     <section className="relative overflow-hidden bg-paper py-20 text-ink sm:py-28">
@@ -27,10 +24,7 @@ export function Reserved({ href = "/book" }: { href?: string }) {
         </h2>
         <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg">
           {t.reserved.body} {t.reserved.pointLead}{" "}
-          <a href={whatsapp} target="_blank" rel="noreferrer" className="contact-beep font-semibold text-crimson">
-            {t.reserved.pointHighlight} {t.schedule.phone}
-          </a>
-          .
+          <span className="contact-beep font-semibold text-crimson">{t.reserved.pointHighlight}</span>.
         </p>
         <a
           href={href}
