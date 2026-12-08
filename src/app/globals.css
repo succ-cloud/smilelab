@@ -229,6 +229,109 @@
   }
 }
 
+@keyframes contact-beep {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(139 13 26 / 0.7);
+  }
+
+  55% {
+    box-shadow: 0 0 0 14px rgb(139 13 26 / 0);
+  }
+}
+
+.contact-beep {
+  animation: contact-beep 1.15s ease-out infinite;
+}
+
+@keyframes story-leave {
+  to {
+    transform: translateX(115%) rotate(7deg);
+    opacity: 0;
+  }
+}
+
+@keyframes story-leave-back {
+  to {
+    transform: translateX(-115%) rotate(-7deg);
+    opacity: 0;
+  }
+}
+
+@keyframes story-enter {
+  from {
+    transform: translateX(-115%) rotate(-7deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes story-enter-back {
+  from {
+    transform: translateX(115%) rotate(7deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes story-spiral-ride {
+  from {
+    transform: translate(0, 10%) rotate(0deg) scale(0.7);
+    opacity: 0.15;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(28%, -30%) rotate(260deg) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.story-slide-out {
+  animation: story-leave 0.7s ease-in forwards;
+}
+
+.story-slide-out-back {
+  animation: story-leave-back 0.7s ease-in forwards;
+}
+
+.story-slide-in {
+  animation: story-enter 0.7s ease-out;
+}
+
+.story-slide-in-back {
+  animation: story-enter-back 0.7s ease-out;
+}
+
+.story-spiral {
+  position: absolute;
+  z-index: 20;
+  top: 18%;
+  right: 4%;
+  width: 7.5rem;
+  height: 7.5rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgb(210 16 44 / 0.85));
+}
+
+.story-slide-out .story-spiral,
+.story-slide-out-back .story-spiral,
+.story-slide-in .story-spiral,
+.story-slide-in-back .story-spiral {
+  animation: story-spiral-ride 0.7s ease-in forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -236,7 +339,13 @@
 
   .rise,
   .service-marquee,
-  .thread-sway {
+  .thread-sway,
+  .contact-beep,
+  .story-slide-out,
+  .story-slide-out-back,
+  .story-slide-in,
+  .story-slide-in-back,
+  .story-spiral {
     animation: none;
   }
 }

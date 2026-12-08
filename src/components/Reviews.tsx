@@ -1,12 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { reviews, storyFilms } from "@/lib/content";
 import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon, StarIcon } from "./icons";
 import { useLocale } from "./language";
 import { TikTokFilm } from "./TikTokFilm";
 
 const STORY_TURN = 61000;
+
+const STORY_SPIRAL = Array.from({ length: 73 }, (_, step) => {
+  const progress = step / 72;
+  const angle = -Math.PI / 2 + progress * Math.PI * 5;
+  const radius = 4 + progress * 50;
+  const x = 60 + Math.cos(angle) * radius;
+  const y = 60 + Math.sin(angle) * radius;
+  return `${step === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join(" ");
+
+function StorySpiral() {
+  const glowId = useId().replace(/:/g, "");
+  return (
+    <svg className="story-spiral" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path d={STORY_SPIRAL} fill="none" stroke="#d2102c" strokeWidth="3" strokeLinecap="round" filter={`url(#${glowId})`} />
+    </svg>
+  );
+}
 
 function ReviewCard({
   review,
@@ -60,16 +88,24 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
   const { t } = useLocale();
   const spinRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState(0);
+  const [incoming, setIncoming] = useState(0);
+  const [phase, setPhase] = useState<"out" | "in">("in");
+  const [direction, setDirection] = useState<1 | -1>(1);
+
+  function shift(next: number, dir: 1 | -1) {
+    if (phase === "out" || next === shown) return;
+    setDirection(dir);
+    setIncoming(next);
+    setPhase("out");
+  }
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
-    if (!media.matches) return;
-    const timer = window.setTimeout(() => {
-      setIndex((value) => (value + 1) % reviews.length);
-    }, 10000);
+    if (!media.matches || phase === "out") return;
+    const timer = window.setTimeout(() => shift((shown + 1) % reviews.length, 1), 10000);
     return () => window.clearTimeout(timer);
-  }, [index]);
+  }, [shown, phase]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -112,7 +148,7 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
             <button
               type="button"
               aria-label={t.reviews.previous}
-              onClick={() => setIndex((value) => (value - 1 + reviews.length) % reviews.length)}
+              onClick={() => shift((shown - 1 + reviews.length) % reviews.length, -1)}
               className="grid size-11 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-crimson hover:text-crimson"
             >
               <ChevronLeftIcon />
@@ -120,7 +156,7 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
             <button
               type="button"
               aria-label={t.reviews.next}
-              onClick={() => setIndex((value) => (value + 1) % reviews.length)}
+              onClick={() => shift((shown + 1) % reviews.length, 1)}
               className="grid size-11 place-items-center rounded-full bg-crimson text-paper transition hover:brightness-110"
             >
               <ChevronRightIcon />
@@ -128,8 +164,18 @@ export function Reviews({ showFilms = true }: { showFilms?: boolean }) {
           </div>
         </div>
 
-        <div className="story-orbit mt-10 md:hidden">
-          <ReviewCard featured review={reviews[index]} quote={t.reviews.quotes[index]} stars={t.reviews.stars} />
+        <div className="relative mt-10 overflow-hidden md:hidden">
+          <div
+            className={`story-orbit ${phase === "out" ? (direction === 1 ? "story-slide-out" : "story-slide-out-back") : direction === 1 ? "story-slide-in" : "story-slide-in-back"}`}
+            onAnimationEnd={(event) => {
+              if (event.target !== event.currentTarget || !event.animationName.startsWith("story-leave")) return;
+              setShown(incoming);
+              setPhase("in");
+            }}
+          >
+            <StorySpiral />
+            <ReviewCard featured review={reviews[shown]} quote={t.reviews.quotes[shown]} stars={t.reviews.stars} />
+          </div>
         </div>
 
         <div className="story-wheel hidden md:block" aria-label={t.reviews.eyebrow}>
