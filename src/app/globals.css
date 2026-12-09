@@ -334,6 +334,71 @@
   animation: story-spiral-ride 0.7s ease-in forwards;
 }
 
+@keyframes book-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.book-rule {
+  animation: book-rule 0.7s cubic-bezier(0.22, 0.7, 0.25, 1) 0.25s both;
+}
+
+@keyframes book-slot {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.book-slot {
+  animation: book-slot 0.45s cubic-bezier(0.22, 0.7, 0.25, 1) both;
+}
+
+@keyframes book-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.book-veil {
+  animation: book-veil 0.28s ease both;
+}
+
+@keyframes book-dialog {
+  from {
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.book-dialog {
+  animation: book-dialog 0.42s cubic-bezier(0.22, 0.7, 0.25, 1) both;
+}
+
+@keyframes book-load {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+.book-load {
+  animation: book-load 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -347,7 +412,12 @@
   .story-slide-out-back,
   .story-slide-in,
   .story-slide-in-back,
-  .story-spiral {
+  .story-spiral,
+  .book-rule,
+  .book-slot,
+  .book-veil,
+  .book-dialog,
+  .book-load {
     animation: none;
   }
 }

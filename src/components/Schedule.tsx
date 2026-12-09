@@ -311,167 +311,179 @@ export function Schedule() {
     <>
       <Header />
       <main>
-        <section className="relative bg-paper px-3 pb-10 pt-24 text-ink sm:px-6 sm:pt-28">
-          <div className="relative z-10 mx-auto max-w-[1180px]">
-            <div className="mb-4 text-center">
+        <section className="relative overflow-hidden bg-paper px-4 pb-16 pt-28 text-ink sm:px-6 sm:pb-24 sm:pt-32">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(139,13,26,0.09),transparent_70%)]" />
+          <div className="relative z-10 mx-auto max-w-[1040px]">
+            <div className="rise mx-auto max-w-2xl text-center">
               <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson sm:text-xs">{t.schedule.eyebrow}</p>
               <h1 className="mt-2 text-4xl font-semibold leading-none tracking-tight sm:text-5xl">
                 {t.schedule.title}{" "}
                 <span className="font-script text-[1.15em] font-normal text-crimson">{t.schedule.accent}</span>
               </h1>
+              <div className="book-rule mx-auto mt-5 h-px w-14 origin-center bg-crimson" />
               <p className="mx-auto mt-3 max-w-2xl font-script text-3xl leading-tight text-crimson sm:text-4xl">{t.schedule.script}</p>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">{t.schedule.body}</p>
               <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-ink sm:text-base">{t.schedule.doctorAfter}</p>
             </div>
-            <form
-              ref={formRef}
-              onSubmit={(event) => event.preventDefault()}
-              className="mb-6 rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,11,11,0.08)] sm:p-6"
-            >
-              <div className="grid gap-4 sm:grid-cols-3">
-                <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink/70">{t.booking.fullName}</span>
-                  <input
-                    name="name"
-                    autoComplete="name"
-                    required
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    className="h-12 w-full rounded-xl border border-ink/10 px-4 text-ink outline-none focus:border-crimson"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink/70">{t.booking.phoneNumber}</span>
-                  <input
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    required
-                    pattern="\d{9}"
-                    title={t.booking.phoneError}
-                    placeholder="675106576"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 9))}
-                    className="h-12 w-full rounded-xl border border-ink/10 px-4 text-ink outline-none focus:border-crimson"
-                  />
-                  <span className="mt-1.5 block text-xs text-ink/55">{t.booking.phoneHint}</span>
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink/70">{t.booking.service}</span>
-                  {lockedService ? (
-                    <>
-                      <input type="hidden" name="service" value={lockedService} />
-                      <p className="flex h-12 items-center rounded-xl border border-ink/10 bg-paper px-4 font-medium text-ink">
-                        {t.serviceCopy[lockedService as ServiceSlug].name}
-                      </p>
-                    </>
-                  ) : (
-                    <select
-                      name="service"
+            <div className="rise rise-delay mt-10 overflow-hidden rounded-[32px] border border-ink/[0.06] bg-white shadow-[0_28px_80px_rgba(11,11,11,0.07)]">
+              <form
+                ref={formRef}
+                onSubmit={(event) => event.preventDefault()}
+                className="border-b border-ink/[0.06] px-5 py-6 sm:px-8 sm:py-8"
+              >
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink/70">{t.booking.fullName}</span>
+                    <input
+                      name="name"
+                      autoComplete="name"
                       required
-                      value={service}
-                      onChange={(event) => setService(event.target.value)}
-                      className="h-12 w-full rounded-xl border border-ink/10 bg-white px-4 text-ink outline-none focus:border-crimson"
-                    >
-                      <option value="">{t.booking.selectService}</option>
-                      {services.map((item) => (
-                        <option key={item.slug} value={item.slug}>
-                          {t.serviceCopy[item.slug as ServiceSlug].name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </label>
-              </div>
-            </form>
-            <div className="rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,11,11,0.08)] sm:p-6">
-              <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson">{t.schedule.timesEyebrow}</p>
-              {loadingTimes ? <p className="mt-4 text-sm text-ink/70">{t.schedule.loadingTimes}</p> : null}
-              {!loadingTimes && timesError ? <p className="mt-4 text-sm font-medium text-crimson">{t.schedule.loadError}</p> : null}
-              {!loadingTimes && !timesError && days.length === 0 ? <p className="mt-4 text-sm text-ink/70">{t.schedule.noDays}</p> : null}
-              {!loadingTimes && !timesError && days.length > 0 && view ? (
-                <div className="mt-5 grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{t.schedule.pickDate}</p>
-                    <div className="mt-3 flex items-center justify-between">
-                      <button
-                        type="button"
-                        aria-label={t.schedule.prevMonth}
-                        disabled={!monthTouches(shiftMonth(view, -1), rangeStart, rangeEnd)}
-                        onClick={() => setView((current) => (current ? shiftMonth(current, -1) : current))}
-                        className="grid size-9 place-items-center rounded-full text-ink transition hover:bg-paper disabled:opacity-30"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      className="h-12 w-full rounded-2xl border border-ink/10 bg-paper px-4 text-ink outline-none transition duration-200 focus:border-crimson focus:bg-white focus:shadow-[0_0_0_4px_rgba(139,13,26,0.08)]"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink/70">{t.booking.phoneNumber}</span>
+                    <input
+                      name="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      required
+                      pattern="\d{9}"
+                      title={t.booking.phoneError}
+                      placeholder="675106576"
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 9))}
+                      className="h-12 w-full rounded-2xl border border-ink/10 bg-paper px-4 text-ink outline-none transition duration-200 placeholder:text-ink/30 focus:border-crimson focus:bg-white focus:shadow-[0_0_0_4px_rgba(139,13,26,0.08)]"
+                    />
+                    <span className="mt-1.5 block text-xs text-ink/55">{t.booking.phoneHint}</span>
+                  </label>
+                  <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink/70">{t.booking.service}</span>
+                    {lockedService ? (
+                      <>
+                        <input type="hidden" name="service" value={lockedService} />
+                        <p className="flex h-12 items-center rounded-2xl border border-ink/10 bg-paper px-4 font-medium text-ink">
+                          {t.serviceCopy[lockedService as ServiceSlug].name}
+                        </p>
+                      </>
+                    ) : (
+                      <select
+                        name="service"
+                        required
+                        value={service}
+                        onChange={(event) => setService(event.target.value)}
+                        className="h-12 w-full rounded-2xl border border-ink/10 bg-paper px-4 text-ink outline-none transition duration-200 focus:border-crimson focus:bg-white focus:shadow-[0_0_0_4px_rgba(139,13,26,0.08)]"
                       >
-                        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
-                          <path d="M14.5 6 8.5 12l6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </button>
-                      <p className="text-sm font-semibold capitalize text-ink">{monthTitle(view, locale)}</p>
-                      <button
-                        type="button"
-                        aria-label={t.schedule.nextMonth}
-                        disabled={!monthTouches(shiftMonth(view, 1), rangeStart, rangeEnd)}
-                        onClick={() => setView((current) => (current ? shiftMonth(current, 1) : current))}
-                        className="grid size-9 place-items-center rounded-full text-ink transition hover:bg-paper disabled:opacity-30"
-                      >
-                        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
-                          <path d="m9.5 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </button>
-                    </div>
-                    <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-ink/45">
-                      {weekdayLabels(locale).map((label) => (
-                        <span key={label}>{label}</span>
-                      ))}
-                    </div>
-                    <div className="mt-1 grid grid-cols-7 gap-1">
-                      {Array.from({ length: weekdayOffset(view.year, view.month) }, (_, index) => (
-                        <span key={`pad-${index}`} />
-                      ))}
-                      {Array.from({ length: daysInMonth(view.year, view.month) }, (_, index) => {
-                        const key = dateKey(view.year, view.month, index + 1);
-                        const open = days.some((item) => item.date === key);
-                        const selected = key === day;
-                        const today = key === todayKey();
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            disabled={!open}
-                            aria-pressed={selected}
-                            aria-label={formatLong(key, locale)}
-                            onClick={() => setDay(key)}
-                            className={`mx-auto grid size-10 place-items-center rounded-full text-sm transition ${selected ? "bg-crimson font-semibold text-paper" : open ? `font-semibold text-ink hover:bg-crimson/10 ${today ? "ring-1 ring-crimson/50" : ""}` : "text-ink/25"}`}
-                          >
-                            {index + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{day ? formatLong(day, locale) : t.schedule.pickTime}</p>
-                    <p className="mt-1 text-xs text-ink/55">{t.schedule.pickTime}</p>
-                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {(days.find((item) => item.date === day)?.spots ?? []).map((start) => (
-                        <button
-                          key={start}
-                          type="button"
-                          disabled={reserving !== null}
-                          onClick={() => void reserve(start)}
-                          className="h-12 rounded-full border border-ink/10 text-sm font-semibold text-ink transition hover:border-crimson hover:text-crimson disabled:opacity-60"
-                        >
-                          {reserving === start ? t.schedule.reserving : formatTime(start, locale)}
-                        </button>
-                      ))}
-                    </div>
-                    {(days.find((item) => item.date === day)?.spots.length ?? 0) === 0 ? (
-                      <p className="mt-4 text-sm text-ink/70">{t.schedule.noTimes}</p>
-                    ) : null}
-                  </div>
+                        <option value="">{t.booking.selectService}</option>
+                        {services.map((item) => (
+                          <option key={item.slug} value={item.slug}>
+                            {t.serviceCopy[item.slug as ServiceSlug].name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </label>
                 </div>
-              ) : null}
-              {notice ? <p className="mt-4 text-sm font-medium text-crimson">{notice}</p> : null}
+              </form>
+              <div className="px-5 py-6 sm:px-8 sm:py-8">
+                <p className="text-[11px] font-semibold tracking-[0.32em] text-crimson">{t.schedule.timesEyebrow}</p>
+                {loadingTimes ? (
+                  <div className="mt-5">
+                    <div className="h-px overflow-hidden bg-ink/10">
+                      <div className="book-load h-full w-1/3 bg-crimson" />
+                    </div>
+                    <p className="mt-3 text-sm text-ink/70">{t.schedule.loadingTimes}</p>
+                  </div>
+                ) : null}
+                {!loadingTimes && timesError ? <p className="mt-4 text-sm font-medium text-crimson">{t.schedule.loadError}</p> : null}
+                {!loadingTimes && !timesError && days.length === 0 ? <p className="mt-4 text-sm text-ink/70">{t.schedule.noDays}</p> : null}
+                {!loadingTimes && !timesError && days.length > 0 && view ? (
+                  <div className="mt-6 grid gap-8 lg:grid-cols-[320px_1fr] lg:gap-0">
+                    <div className="lg:pr-8">
+                      <p className="text-sm font-semibold text-ink">{t.schedule.pickDate}</p>
+                      <div className="mt-3 flex items-center justify-between">
+                        <button
+                          type="button"
+                          aria-label={t.schedule.prevMonth}
+                          disabled={!monthTouches(shiftMonth(view, -1), rangeStart, rangeEnd)}
+                          onClick={() => setView((current) => (current ? shiftMonth(current, -1) : current))}
+                          className="grid size-9 place-items-center rounded-full border border-ink/10 text-ink transition duration-200 hover:border-crimson hover:text-crimson disabled:opacity-30"
+                        >
+                          <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
+                            <path d="M14.5 6 8.5 12l6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                        <p className="text-sm font-semibold capitalize text-ink">{monthTitle(view, locale)}</p>
+                        <button
+                          type="button"
+                          aria-label={t.schedule.nextMonth}
+                          disabled={!monthTouches(shiftMonth(view, 1), rangeStart, rangeEnd)}
+                          onClick={() => setView((current) => (current ? shiftMonth(current, 1) : current))}
+                          className="grid size-9 place-items-center rounded-full border border-ink/10 text-ink transition duration-200 hover:border-crimson hover:text-crimson disabled:opacity-30"
+                        >
+                          <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
+                            <path d="m9.5 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                        {weekdayLabels(locale).map((label) => (
+                          <span key={label}>{label}</span>
+                        ))}
+                      </div>
+                      <div key={`${view.year}-${view.month}`} className="mt-1 grid grid-cols-7 gap-1">
+                        {Array.from({ length: weekdayOffset(view.year, view.month) }, (_, index) => (
+                          <span key={`pad-${index}`} />
+                        ))}
+                        {Array.from({ length: daysInMonth(view.year, view.month) }, (_, index) => {
+                          const key = dateKey(view.year, view.month, index + 1);
+                          const open = days.some((item) => item.date === key);
+                          const selected = key === day;
+                          const today = key === todayKey();
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              disabled={!open}
+                              aria-pressed={selected}
+                              aria-label={formatLong(key, locale)}
+                              onClick={() => setDay(key)}
+                              className={`mx-auto grid size-10 place-items-center rounded-full text-sm transition duration-200 ${selected ? "scale-105 bg-crimson font-semibold text-paper shadow-[0_8px_18px_rgba(139,13,26,0.28)]" : open ? `font-semibold text-ink hover:bg-crimson/10 ${today ? "ring-1 ring-crimson/40" : ""}` : "text-ink/25"}`}
+                            >
+                              {index + 1}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="border-t border-ink/[0.06] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                      <p className="text-sm font-semibold text-ink">{day ? formatLong(day, locale) : t.schedule.pickTime}</p>
+                      <p className="mt-1 text-xs text-ink/55">{t.schedule.pickTime}</p>
+                      <div key={day} className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                        {(days.find((item) => item.date === day)?.spots ?? []).map((start, index) => (
+                          <button
+                            key={start}
+                            type="button"
+                            disabled={reserving !== null}
+                            onClick={() => void reserve(start)}
+                            style={{ animationDelay: `${Math.min(index, 14) * 42}ms` }}
+                            className="book-slot h-12 rounded-2xl border border-ink/10 bg-paper text-sm font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:border-crimson hover:bg-white hover:text-crimson hover:shadow-[0_10px_24px_rgba(11,11,11,0.06)] disabled:translate-y-0 disabled:opacity-60"
+                          >
+                            {reserving === start ? t.schedule.reserving : formatTime(start, locale)}
+                          </button>
+                        ))}
+                      </div>
+                      {(days.find((item) => item.date === day)?.spots.length ?? 0) === 0 ? (
+                        <p className="mt-4 text-sm text-ink/70">{t.schedule.noTimes}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+                {notice ? <p className="mt-5 text-sm font-medium text-crimson">{notice}</p> : null}
+              </div>
             </div>
           </div>
         </section>
@@ -479,18 +491,18 @@ export function Schedule() {
       <Footer />
 
       {scheduled && !contacted ? (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-ink/70 px-5" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="booked-title" className="relative w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
+        <div className="book-veil fixed inset-0 z-[70] grid place-items-center bg-ink/75 px-5 backdrop-blur-[2px]" role="presentation">
+          <div role="dialog" aria-modal="true" aria-labelledby="booked-title" className="book-dialog relative w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
             <button
               type="button"
               onClick={closeContact}
-              className="absolute right-4 top-4 rounded-full px-3 py-1 text-sm font-semibold text-ink/70 transition hover:text-crimson"
+              className="absolute right-4 top-4 rounded-full border border-ink/10 px-3 py-1 text-sm font-semibold text-ink/70 transition duration-200 hover:border-crimson hover:text-crimson"
             >
               {t.schedule.close}
             </button>
             <h2 id="booked-title" className="pr-16 font-script text-4xl leading-none text-crimson">{t.schedule.afterTitle}</h2>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">{t.schedule.afterBody}</p>
-            <div className="mt-5 rounded-2xl bg-white px-4 py-4 text-sm font-semibold text-ink">
+            <div className="mt-5 rounded-2xl border-l-2 border-crimson bg-white px-4 py-4 text-sm font-semibold text-ink">
               <p>{t.schedule.contactName}</p>
               <p className="mt-1 text-lg tracking-wide">{t.schedule.phone}</p>
               <a href={doctorLink} target="_blank" rel="noreferrer" data-allow-leave="true" className="mt-2 block break-all font-medium text-crimson">
@@ -522,8 +534,8 @@ export function Schedule() {
       ) : null}
 
       {warn ? (
-        <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/70 px-5" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="leave-title" className="w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
+        <div className="book-veil fixed inset-0 z-[80] grid place-items-center bg-ink/75 px-5 backdrop-blur-[2px]" role="presentation">
+          <div role="dialog" aria-modal="true" aria-labelledby="leave-title" className="book-dialog w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
             <h2 id="leave-title" className="text-2xl font-semibold leading-tight">{t.schedule.warnTitle}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink/70">{t.schedule.warnBody}</p>
             <div className="mt-6 flex flex-col gap-3">
