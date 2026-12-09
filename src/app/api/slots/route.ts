@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const service = typeof body?.service === "string" ? body.service.trim() : "";
   const chosen = services.find((item) => item.slug === service);
-  if (name.length < 2 || phone.replace(/\D/g, "").length < 8 || !chosen) {
+  if (name.length < 2 || !/^\d{9}$/.test(phone) || !chosen) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   try {

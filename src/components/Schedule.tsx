@@ -113,7 +113,8 @@ export function Schedule() {
   const [reserving, setReserving] = useState<string | null>(null);
   const [reservedLabel, setReservedLabel] = useState("");
   const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(reservedLabel ? `${t.schedule.whatsappText} ${reservedLabel}` : t.schedule.whatsappText)}`;
-  const contactText = `${t.schedule.contactName}\n${t.schedule.phone}`;
+  const doctorLink = `https://wa.me/${WHATSAPP_NUMBER}`;
+  const contactText = `${t.schedule.contactName}\n${t.schedule.phone}\n${doctorLink}`;
 
   useEffect(() => {
     const chosen = new URLSearchParams(window.location.search).get("service") ?? "";
@@ -239,7 +240,11 @@ export function Schedule() {
     const nextName = String(data.get("name") ?? "").trim();
     const nextPhone = String(data.get("phone") ?? "").trim();
     const nextService = String(data.get("service") ?? "").trim();
-    if (nextName.length < 2 || nextPhone.replace(/\D/g, "").length < 8 || !nextService) return;
+    if (!/^\d{9}$/.test(nextPhone)) {
+      setNotice(t.booking.phoneError);
+      return;
+    }
+    if (nextName.length < 2 || !nextService) return;
     const chosen = services.find((item) => item.slug === nextService);
     if (!chosen) {
       setNotice(t.schedule.reserveError);
@@ -290,6 +295,11 @@ export function Schedule() {
     }
   }
 
+  function closeContact() {
+    setContacted(true);
+    setWarn(false);
+  }
+
   function startChat() {
     window.open(whatsapp, "_blank", "noopener,noreferrer");
     setContacted(true);
@@ -309,7 +319,9 @@ export function Schedule() {
                 {t.schedule.title}{" "}
                 <span className="font-script text-[1.15em] font-normal text-crimson">{t.schedule.accent}</span>
               </h1>
+              <p className="mx-auto mt-3 max-w-2xl font-script text-3xl leading-tight text-crimson sm:text-4xl">{t.schedule.script}</p>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">{t.schedule.body}</p>
+              <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-ink sm:text-base">{t.schedule.doctorAfter}</p>
             </div>
             <form
               ref={formRef}
@@ -333,12 +345,17 @@ export function Schedule() {
                   <input
                     name="phone"
                     type="tel"
+                    inputMode="numeric"
                     autoComplete="tel"
                     required
+                    pattern="\d{9}"
+                    title={t.booking.phoneError}
+                    placeholder="675106576"
                     value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
+                    onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 9))}
                     className="h-12 w-full rounded-xl border border-ink/10 px-4 text-ink outline-none focus:border-crimson"
                   />
+                  <span className="mt-1.5 block text-xs text-ink/55">{t.booking.phoneHint}</span>
                 </label>
                 <label className="block text-sm">
                   <span className="mb-1.5 block font-medium text-ink/70">{t.booking.service}</span>
@@ -463,13 +480,24 @@ export function Schedule() {
 
       {scheduled && !contacted ? (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-ink/70 px-5" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="booked-title" className="w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
-            <h2 id="booked-title" className="font-script text-4xl leading-none text-crimson">{t.schedule.afterTitle}</h2>
+          <div role="dialog" aria-modal="true" aria-labelledby="booked-title" className="relative w-full max-w-md rounded-[28px] bg-paper p-6 text-ink shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8">
+            <button
+              type="button"
+              onClick={closeContact}
+              className="absolute right-4 top-4 rounded-full px-3 py-1 text-sm font-semibold text-ink/70 transition hover:text-crimson"
+            >
+              {t.schedule.close}
+            </button>
+            <h2 id="booked-title" className="pr-16 font-script text-4xl leading-none text-crimson">{t.schedule.afterTitle}</h2>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">{t.schedule.afterBody}</p>
-            <p className="mt-5 text-sm font-semibold text-ink">
-              {t.schedule.contactName}
-              <span className="mt-1 block text-lg tracking-wide">{t.schedule.phone}</span>
-            </p>
+            <div className="mt-5 rounded-2xl bg-white px-4 py-4 text-sm font-semibold text-ink">
+              <p>{t.schedule.contactName}</p>
+              <p className="mt-1 text-lg tracking-wide">{t.schedule.phone}</p>
+              <a href={doctorLink} target="_blank" rel="noreferrer" data-allow-leave="true" className="mt-2 block break-all font-medium text-crimson">
+                {doctorLink}
+              </a>
+            </div>
+            <p className="mt-4 text-sm font-medium leading-relaxed text-crimson">{t.schedule.closeWarn}</p>
             <div className="mt-6 flex flex-col gap-3">
               <a
                 href={whatsapp}
