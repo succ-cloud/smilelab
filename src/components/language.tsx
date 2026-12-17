@@ -36,6 +36,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const title = messages[locale].metaTitle;
     const apply = () => {
       document.documentElement.lang = locale;
+      if (document.documentElement.dataset.keepTitle === "true") return;
       if (document.title !== title) document.title = title;
     };
     apply();
